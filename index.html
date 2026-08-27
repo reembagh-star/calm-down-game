@@ -1,0 +1,687 @@
+<title>Noughts &amp; Crosses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Instrument+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+
+<style>
+  :root{
+    --bg:#dde2e5;
+    --surface:#eef1f3;
+    --ink:#20272d;
+    --muted:#69747c;
+    --line:#bcc5ca;
+    --x-mark:#26313b;
+    --o-mark:#1f7a8c;
+    --accent:#df8429;
+    --focus:#20272d;
+    --shadow:0 22px 46px -30px rgba(20,30,38,.55);
+    --ghost-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%2326313b' stroke-opacity='0.24' stroke-width='11' stroke-linecap='round'%3E%3Cline x1='27' y1='27' x2='73' y2='73'/%3E%3Cline x1='73' y1='27' x2='27' y2='73'/%3E%3C/g%3E%3C/svg%3E");
+    --ghost-o:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='27' fill='none' stroke='%231f7a8c' stroke-opacity='0.28' stroke-width='11'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#14181b;
+      --surface:#1f252a;
+      --ink:#e6ebed;
+      --muted:#8b959c;
+      --line:#333c42;
+      --x-mark:#ccd6db;
+      --o-mark:#54b6c6;
+      --accent:#f0a04b;
+      --focus:#e6ebed;
+      --shadow:0 24px 52px -28px rgba(0,0,0,.72);
+      --ghost-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23ccd6db' stroke-opacity='0.22' stroke-width='11' stroke-linecap='round'%3E%3Cline x1='27' y1='27' x2='73' y2='73'/%3E%3Cline x1='73' y1='27' x2='27' y2='73'/%3E%3C/g%3E%3C/svg%3E");
+      --ghost-o:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='27' fill='none' stroke='%2354b6c6' stroke-opacity='0.3' stroke-width='11'/%3E%3C/svg%3E");
+    }
+  }
+
+  :root[data-theme="dark"]{
+    --bg:#14181b;
+    --surface:#1f252a;
+    --ink:#e6ebed;
+    --muted:#8b959c;
+    --line:#333c42;
+    --x-mark:#ccd6db;
+    --o-mark:#54b6c6;
+    --accent:#f0a04b;
+    --focus:#e6ebed;
+    --shadow:0 24px 52px -28px rgba(0,0,0,.72);
+    --ghost-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23ccd6db' stroke-opacity='0.22' stroke-width='11' stroke-linecap='round'%3E%3Cline x1='27' y1='27' x2='73' y2='73'/%3E%3Cline x1='73' y1='27' x2='27' y2='73'/%3E%3C/g%3E%3C/svg%3E");
+    --ghost-o:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='27' fill='none' stroke='%2354b6c6' stroke-opacity='0.3' stroke-width='11'/%3E%3C/svg%3E");
+  }
+
+  *{box-sizing:border-box}
+
+  body{
+    margin:0;
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px 16px;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Instrument Sans",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .card{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    width:min(92vw,430px);
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:clamp(20px,5vw,32px);
+    box-shadow:var(--shadow);
+  }
+
+  .head{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    text-align:center;
+  }
+
+  h1{
+    margin:0;
+    font-family:"Fraunces",Georgia,"Times New Roman",serif;
+    font-optical-sizing:auto;
+    font-weight:500;
+    font-size:clamp(2rem,7vw,2.7rem);
+    line-height:1;
+    letter-spacing:-.015em;
+    text-wrap:balance;
+  }
+  h1 em{
+    font-style:italic;
+    font-weight:400;
+    color:var(--accent);
+  }
+
+  .tagline{
+    margin:0;
+    font-size:.9rem;
+    color:var(--muted);
+    letter-spacing:.02em;
+  }
+
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+  }
+
+  .seg{
+    display:inline-flex;
+    gap:2px;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:3px;
+  }
+
+  .seg__btn{
+    border:0;
+    background:transparent;
+    font-family:inherit;
+    font-size:.78rem;
+    font-weight:600;
+    letter-spacing:.01em;
+    color:var(--muted);
+    padding:.5rem .85rem;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .15s,color .15s;
+  }
+  .seg__btn.is-active{
+    background:var(--surface);
+    color:var(--ink);
+    box-shadow:0 1px 2px rgba(0,0,0,.14);
+  }
+  .seg__btn:focus-visible{
+    outline:2px solid var(--focus);
+    outline-offset:2px;
+  }
+
+  .cpu-only{display:none}
+  .card[data-mode="cpu"] .cpu-only{display:inline-flex}
+
+  .status{
+    margin:0;
+    text-align:center;
+    font-size:1rem;
+    font-weight:600;
+    min-height:1.5em;
+    letter-spacing:.01em;
+  }
+  .tok{
+    font-family:"Space Mono",ui-monospace,monospace;
+    font-weight:700;
+  }
+  .tok--x{color:var(--x-mark)}
+  .tok--o{color:var(--o-mark)}
+  .thinking{color:var(--muted);font-weight:500}
+
+  .board-wrap{
+    position:relative;
+    width:min(84vw,384px);
+    margin:0 auto;
+    touch-action:manipulation;
+  }
+
+  .board{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    aspect-ratio:1;
+    width:100%;
+    border:2px solid var(--line);
+    border-radius:14px;
+    background:var(--surface);
+    overflow:hidden;
+  }
+
+  .cell{
+    appearance:none;
+    margin:0;
+    padding:0;
+    border:0;
+    border-right:2px solid var(--line);
+    border-bottom:2px solid var(--line);
+    background:var(--surface);
+    position:relative;
+    cursor:pointer;
+    background-repeat:no-repeat;
+    background-position:center;
+    background-size:58%;
+    transition:background-color .12s;
+  }
+  .cell:nth-child(3n){border-right:0}
+  .cell:nth-child(n+7){border-bottom:0}
+  .cell:not(:disabled):hover{background-color:var(--bg)}
+  .board[data-turn="X"] .cell:not(:disabled):hover{background-image:var(--ghost-x)}
+  .board[data-turn="O"] .cell:not(:disabled):hover{background-image:var(--ghost-o)}
+  .cell:disabled{cursor:default}
+  .cell:focus-visible{
+    outline:3px solid var(--focus);
+    outline-offset:-4px;
+    z-index:2;
+  }
+
+  .mark{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .mark svg{width:60%;height:60%;overflow:visible}
+  .mark line,.mark circle{fill:none;stroke-width:11;stroke-linecap:round}
+  .mark--x svg{transform:rotate(-3deg)}
+  .mark--o svg{transform:rotate(1.5deg)}
+  .mark--x line{stroke:var(--x-mark)}
+  .mark--o circle{stroke:var(--o-mark)}
+
+  .cell--win{background-color:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+  .cell--win .mark{animation:pop .45s ease}
+  @keyframes pop{
+    0%{transform:scale(1)}
+    45%{transform:scale(1.13)}
+    100%{transform:scale(1)}
+  }
+
+  .winline{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    overflow:visible;
+    pointer-events:none;
+  }
+  .winline line{
+    stroke:var(--accent);
+    stroke-width:9;
+    stroke-linecap:round;
+    opacity:0;
+    transition:opacity .2s ease .04s;
+  }
+  .winline.show line{opacity:1}
+
+  .scores{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+  }
+  .score{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    text-align:center;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:.6rem .4rem;
+  }
+  .score__label{
+    font-size:.62rem;
+    text-transform:uppercase;
+    letter-spacing:.16em;
+    font-weight:600;
+    color:var(--muted);
+  }
+  .score__num{
+    font-family:"Space Mono",ui-monospace,monospace;
+    font-size:1.35rem;
+    font-weight:700;
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:inherit;
+    font-size:.82rem;
+    font-weight:600;
+    letter-spacing:.01em;
+    padding:.62rem 1.1rem;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+    transition:transform .12s,background-color .12s,border-color .12s;
+  }
+  .btn:hover{transform:translateY(-1px);border-color:var(--muted)}
+  .btn:active{transform:translateY(0)}
+  .btn--primary{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#1c1205;
+  }
+  .btn--primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+  .btn:focus-visible{
+    outline:3px solid var(--focus);
+    outline-offset:2px;
+  }
+
+  .footnote{
+    margin:0;
+    text-align:center;
+    font-size:.7rem;
+    color:var(--muted);
+    letter-spacing:.02em;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+</style>
+
+<main class="card" id="game" data-mode="human">
+  <header class="head">
+    <h1>Noughts <em>&amp;</em> Crosses</h1>
+    <p class="tagline">Line up three. Corner to corner counts.</p>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Opponent">
+      <button type="button" class="seg__btn is-active" data-mode="human" aria-pressed="true">Two players</button>
+      <button type="button" class="seg__btn" data-mode="cpu" aria-pressed="false">Vs. computer</button>
+    </div>
+    <div class="seg cpu-only" role="group" aria-label="Computer difficulty">
+      <button type="button" class="seg__btn is-active" data-diff="friendly" aria-pressed="true">Friendly</button>
+      <button type="button" class="seg__btn" data-diff="ruthless" aria-pressed="false">Ruthless</button>
+    </div>
+  </div>
+
+  <p class="status" id="status" role="status" aria-live="polite">X to play</p>
+
+  <div class="board-wrap">
+    <div class="board" id="board" role="grid" aria-label="Tic-tac-toe board"></div>
+    <svg class="winline" id="winline" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="0" y1="0" x2="0" y2="0"></line>
+    </svg>
+  </div>
+
+  <div class="scores" aria-label="Running score">
+    <div class="score"><span class="score__label">X</span><span class="score__num" id="sx">0</span></div>
+    <div class="score"><span class="score__label">Draws</span><span class="score__num" id="sd">0</span></div>
+    <div class="score"><span class="score__label">O</span><span class="score__num" id="so">0</span></div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn btn--primary" id="next">New round</button>
+    <button type="button" class="btn" id="reset">Reset scores</button>
+  </div>
+
+  <p class="footnote">Scores are kept on this device.</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  var KEY="nc.scores.v1";
+  var SVGNS="http://www.w3.org/2000/svg";
+  var reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var boardEl=document.getElementById("board");
+  var statusEl=document.getElementById("status");
+  var winlineEl=document.getElementById("winline");
+  var gameEl=document.getElementById("game");
+
+  var board, current, startingPlayer, gameOver, winCombo, locked;
+  var mode="human", difficulty="friendly";
+  var scores=loadScores();
+  var cpuTimer=null;   // id of a pending computer move, or null
+  var cpuGen=0;        // bumped every round so a stale move can't apply
+
+  function loadScores(){
+    try{
+      var r=JSON.parse(localStorage.getItem(KEY));
+      if(r&&typeof r.x==="number"&&typeof r.o==="number"&&typeof r.draw==="number") return r;
+    }catch(e){}
+    return {x:0,o:0,draw:0};
+  }
+  function saveScores(){
+    try{ localStorage.setItem(KEY,JSON.stringify(scores)); }catch(e){}
+  }
+
+  function buildCells(){
+    for(var i=0;i<9;i++){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="cell";
+      b.setAttribute("role","gridcell");
+      b.dataset.i=String(i);
+      (function(idx){ b.addEventListener("click",function(){ onCell(idx); }); })(i);
+      boardEl.appendChild(b);
+    }
+    boardEl.addEventListener("keydown",gridNav);
+  }
+
+  function cellAt(i){ return boardEl.children[i]; }
+  function other(m){ return m==="X"?"O":"X"; }
+  function firstFree(){ for(var i=0;i<9;i++){ if(!board[i]) return i; } return 0; }
+
+  function newRound(first){
+    cpuGen++;
+    if(cpuTimer!==null){ clearTimeout(cpuTimer); cpuTimer=null; }
+    board=[null,null,null,null,null,null,null,null,null];
+    gameOver=false; winCombo=null; locked=false;
+    if(!first) startingPlayer=other(startingPlayer);
+    current=startingPlayer;
+    winlineEl.classList.remove("show");
+    for(var i=0;i<9;i++){
+      var c=cellAt(i);
+      c.innerHTML="";
+      c.classList.remove("cell--win");
+    }
+    render();
+    maybeCpu();
+  }
+
+  function onCell(i){
+    if(locked||gameOver||board[i]) return;
+    place(i,current);
+  }
+
+  function place(i,mark){
+    if(board[i]) return;   // never overwrite an occupied cell
+    board[i]=mark;
+    var m=makeMark(mark);
+    cellAt(i).appendChild(m.span);
+    animateMark(m.shapes);
+
+    var res=evaluate();
+    if(res.winner){
+      gameOver=true;
+      winCombo=res.combo;
+      scores[res.winner.toLowerCase()]++;
+      saveScores();
+      renderScores();
+      for(var k=0;k<res.combo.length;k++) cellAt(res.combo[k]).classList.add("cell--win");
+      drawWinLine(res.combo);
+    }else if(res.draw){
+      gameOver=true;
+      scores.draw++;
+      saveScores();
+      renderScores();
+    }else{
+      current=other(current);
+    }
+    render();
+    maybeCpu();
+  }
+
+  function evaluate(){
+    for(var i=0;i<LINES.length;i++){
+      var c=LINES[i], a=c[0], b=c[1], d=c[2];
+      if(board[a]&&board[a]===board[b]&&board[a]===board[d]) return {winner:board[a],combo:c};
+    }
+    for(var j=0;j<9;j++){ if(!board[j]) return {}; }
+    return {draw:true};
+  }
+
+  function render(){
+    boardEl.dataset.turn=current;
+    boardEl.classList.toggle("is-locked",locked||gameOver);
+    for(var i=0;i<9;i++){
+      var c=cellAt(i), v=board[i];
+      c.disabled=!!v||gameOver||locked;
+      var row=Math.floor(i/3)+1, col=(i%3)+1;
+      c.setAttribute("aria-label","Row "+row+", column "+col+(v?(", "+v):", empty"));
+    }
+    statusEl.innerHTML=statusText();
+  }
+
+  function statusText(){
+    if(gameOver&&winCombo){
+      var w=board[winCombo[0]];
+      return '<b class="tok tok--'+w.toLowerCase()+'">'+w+'</b> takes the round';
+    }
+    if(gameOver) return "Dead heat &mdash; go again";
+    if(locked) return '<span class="thinking">thinking&hellip;</span>';
+    return '<b class="tok tok--'+current.toLowerCase()+'">'+current+'</b> to play';
+  }
+
+  function renderScores(){
+    document.getElementById("sx").textContent=scores.x;
+    document.getElementById("sd").textContent=scores.draw;
+    document.getElementById("so").textContent=scores.o;
+  }
+
+  /* ---- computer opponent (O) ---- */
+
+  function maybeCpu(){
+    if(mode!=="cpu"||gameOver||current!=="O") return;
+    if(cpuTimer!==null) return;   // a move is already pending
+    locked=true;
+    render();
+    var g=cpuGen;
+    var delay=reduceMotion?140:(420+Math.random()*280);
+    cpuTimer=setTimeout(function(){
+      cpuTimer=null;
+      if(g!==cpuGen||mode!=="cpu"||gameOver||current!=="O") return;
+      var i=cpuPick();
+      locked=false;
+      place(i,"O");
+    },delay);
+  }
+
+  function cpuPick(){
+    var avail=[];
+    for(var i=0;i<9;i++){ if(!board[i]) avail.push(i); }
+    if(difficulty==="friendly"&&Math.random()<0.5) return avail[Math.floor(Math.random()*avail.length)];
+    return bestMove("O");
+  }
+
+  function bestMove(me){
+    var best=-Infinity, move=null;
+    for(var i=0;i<9;i++){
+      if(board[i]) continue;
+      board[i]=me;
+      var s=minimax(board,other(me),me,1);
+      board[i]=null;
+      if(s>best){ best=s; move=i; }
+    }
+    return move==null?firstFree():move;
+  }
+
+  function minimax(b,turn,me,depth){
+    var r=terminalScore(b,me,depth);
+    if(r!==null) return r;
+    var best=turn===me?-Infinity:Infinity;
+    for(var i=0;i<9;i++){
+      if(b[i]) continue;
+      b[i]=turn;
+      var s=minimax(b,other(turn),me,depth+1);
+      b[i]=null;
+      best=turn===me?Math.max(best,s):Math.min(best,s);
+    }
+    return best;
+  }
+
+  function terminalScore(b,me,depth){
+    for(var i=0;i<LINES.length;i++){
+      var c=LINES[i], x=c[0], y=c[1], z=c[2];
+      if(b[x]&&b[x]===b[y]&&b[x]===b[z]) return b[x]===me?(10-depth):(depth-10);
+    }
+    for(var j=0;j<9;j++){ if(!b[j]) return null; }
+    return 0;
+  }
+
+  /* ---- drawing ---- */
+
+  function svgEl(name,attrs){
+    var el=document.createElementNS(SVGNS,name);
+    for(var k in attrs){ if(attrs.hasOwnProperty(k)) el.setAttribute(k,attrs[k]); }
+    return el;
+  }
+
+  // Build a mark from real SVG nodes (not innerHTML) so it always renders.
+  function makeMark(mark){
+    var span=document.createElement("span");
+    span.className="mark mark--"+mark.toLowerCase();
+    var svg=svgEl("svg",{viewBox:"0 0 100 100"});
+    var shapes=mark==="X"
+      ? [svgEl("line",{x1:24,y1:24,x2:76,y2:76}), svgEl("line",{x1:76,y1:24,x2:24,y2:76})]
+      : [svgEl("circle",{cx:50,cy:50,r:28})];
+    shapes.forEach(function(s){ svg.appendChild(s); });
+    span.appendChild(svg);
+    return {span:span, shapes:shapes};
+  }
+
+  // Draw-in animation as pure enhancement: it can never leave a mark hidden.
+  function animateMark(shapes){
+    if(reduceMotion) return;
+    shapes.forEach(function(sh,idx){
+      var len;
+      try{ len=sh.getTotalLength(); }catch(e){ len=0; }
+      if(!len) return;
+      sh.style.strokeDasharray=len;
+      sh.style.strokeDashoffset=len;
+      sh.getBoundingClientRect();
+      requestAnimationFrame(function(){
+        sh.style.transition="stroke-dashoffset .34s ease "+(idx*0.12)+"s";
+        sh.style.strokeDashoffset="0";
+      });
+    });
+  }
+
+  function drawWinLine(combo){
+    var a=combo[0], c=combo[2];
+    var p1={x:(a%3)*100+50,y:Math.floor(a/3)*100+50};
+    var p2={x:(c%3)*100+50,y:Math.floor(c/3)*100+50};
+    var dx=p2.x-p1.x, dy=p2.y-p1.y, L=Math.hypot(dx,dy);
+    var ux=dx/L, uy=dy/L, ext=18;
+    var x1=p1.x-ux*ext, y1=p1.y-uy*ext, x2=p2.x+ux*ext, y2=p2.y+uy*ext;
+    var ln=winlineEl.querySelector("line");
+    ln.setAttribute("x1",x1); ln.setAttribute("y1",y1);
+    ln.setAttribute("x2",x2); ln.setAttribute("y2",y2);
+
+    if(reduceMotion){
+      ln.style.strokeDasharray="none";
+      ln.style.strokeDashoffset="0";
+      winlineEl.classList.add("show");
+      return;
+    }
+    var len=Math.hypot(x2-x1,y2-y1);
+    ln.style.strokeDasharray=len;
+    ln.style.strokeDashoffset=len;
+    winlineEl.classList.add("show");
+    ln.getBoundingClientRect();
+    ln.style.transition="stroke-dashoffset .4s ease .06s";
+    ln.style.strokeDashoffset="0";
+  }
+
+  /* ---- controls ---- */
+
+  function setActive(selector,btn){
+    var all=document.querySelectorAll(selector);
+    for(var i=0;i<all.length;i++){
+      var on=all[i]===btn;
+      all[i].classList.toggle("is-active",on);
+      all[i].setAttribute("aria-pressed",on?"true":"false");
+    }
+  }
+
+  function gridNav(e){
+    var deltas={ArrowRight:1,ArrowLeft:-1,ArrowUp:-3,ArrowDown:3};
+    if(!(e.key in deltas)) return;
+    var cells=Array.prototype.slice.call(boardEl.children);
+    var idx=cells.indexOf(document.activeElement);
+    if(idx<0) return;
+    var n=idx+deltas[e.key];
+    if(n<0||n>8) return;
+    e.preventDefault();
+    cells[n].focus();
+  }
+
+  function bindControls(){
+    var modeBtns=document.querySelectorAll("[data-mode]");
+    for(var i=0;i<modeBtns.length;i++){
+      modeBtns[i].addEventListener("click",function(){
+        mode=this.dataset.mode;
+        gameEl.dataset.mode=mode;
+        setActive("[data-mode]",this);
+        startingPlayer="X";
+        newRound(true);
+      });
+    }
+    var diffBtns=document.querySelectorAll("[data-diff]");
+    for(var j=0;j<diffBtns.length;j++){
+      diffBtns[j].addEventListener("click",function(){
+        difficulty=this.dataset.diff;
+        setActive("[data-diff]",this);
+      });
+    }
+    document.getElementById("next").addEventListener("click",function(){ newRound(false); });
+    document.getElementById("reset").addEventListener("click",function(){
+      scores={x:0,o:0,draw:0};
+      saveScores();
+      renderScores();
+    });
+  }
+
+  buildCells();
+  bindControls();
+  startingPlayer="X";
+  newRound(true);
+  renderScores();
+})();
+</script>
