@@ -586,7 +586,9 @@
     return {span:span, shapes:shapes};
   }
 
-  // Draw-in animation as pure enhancement: it can never leave a mark hidden.
+  // Draw-in animation as pure enhancement. The end state (offset 0 = fully
+  // drawn) is set synchronously, so the mark is never left hidden even if the
+  // transition itself doesn't render.
   function animateMark(shapes){
     if(reduceMotion) return;
     shapes.forEach(function(sh,idx){
@@ -595,11 +597,9 @@
       if(!len) return;
       sh.style.strokeDasharray=len;
       sh.style.strokeDashoffset=len;
-      sh.getBoundingClientRect();
-      requestAnimationFrame(function(){
-        sh.style.transition="stroke-dashoffset .34s ease "+(idx*0.12)+"s";
-        sh.style.strokeDashoffset="0";
-      });
+      sh.getBoundingClientRect();   // commit the hidden start state
+      sh.style.transition="stroke-dashoffset .34s ease "+(idx*0.12)+"s";
+      sh.style.strokeDashoffset="0";
     });
   }
 
