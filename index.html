@@ -1,216 +1,240 @@
-<title>Noughts &amp; Crosses</title>
+<title>Calm Down</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Instrument+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
 
 <style>
   :root{
-    --bg:#dde2e5;
-    --surface:#eef1f3;
-    --ink:#20272d;
-    --muted:#69747c;
-    --line:#bcc5ca;
-    --x-mark:#26313b;
-    --o-mark:#1f7a8c;
-    --accent:#df8429;
-    --focus:#20272d;
-    --shadow:0 22px 46px -30px rgba(20,30,38,.55);
-    --ghost-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%2326313b' stroke-opacity='0.24' stroke-width='11' stroke-linecap='round'%3E%3Cline x1='27' y1='27' x2='73' y2='73'/%3E%3Cline x1='73' y1='27' x2='27' y2='73'/%3E%3C/g%3E%3C/svg%3E");
-    --ghost-o:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='27' fill='none' stroke='%231f7a8c' stroke-opacity='0.28' stroke-width='11'/%3E%3C/svg%3E");
-  }
+    color-scheme: light;
+    --bg:#f3ecdd;
+    --bg-hi:#f8f3e8;
+    --bg-lo:#ece3d0;
+    --ink:#191712;
+    --muted:#8b8474;
+    --hair:#d9d0be;      /* hairline rules on ivory */
+    --grid:#1b1911;      /* board hash lines */
+    --x-ink:#4f746b;     /* solid X colour for text marks */
+    --o-ink:#9a7442;     /* solid O colour for text marks */
+    --focus:#4f746b;
 
-  @media (prefers-color-scheme:dark){
-    :root:not([data-theme="light"]){
-      --bg:#14181b;
-      --surface:#1f252a;
-      --ink:#e6ebed;
-      --muted:#8b959c;
-      --line:#333c42;
-      --x-mark:#ccd6db;
-      --o-mark:#54b6c6;
-      --accent:#f0a04b;
-      --focus:#e6ebed;
-      --shadow:0 24px 52px -28px rgba(0,0,0,.72);
-      --ghost-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23ccd6db' stroke-opacity='0.22' stroke-width='11' stroke-linecap='round'%3E%3Cline x1='27' y1='27' x2='73' y2='73'/%3E%3Cline x1='73' y1='27' x2='27' y2='73'/%3E%3C/g%3E%3C/svg%3E");
-      --ghost-o:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='27' fill='none' stroke='%2354b6c6' stroke-opacity='0.3' stroke-width='11'/%3E%3C/svg%3E");
-    }
-  }
-
-  :root[data-theme="dark"]{
-    --bg:#14181b;
-    --surface:#1f252a;
-    --ink:#e6ebed;
-    --muted:#8b959c;
-    --line:#333c42;
-    --x-mark:#ccd6db;
-    --o-mark:#54b6c6;
-    --accent:#f0a04b;
-    --focus:#e6ebed;
-    --shadow:0 24px 52px -28px rgba(0,0,0,.72);
-    --ghost-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23ccd6db' stroke-opacity='0.22' stroke-width='11' stroke-linecap='round'%3E%3Cline x1='27' y1='27' x2='73' y2='73'/%3E%3Cline x1='73' y1='27' x2='27' y2='73'/%3E%3C/g%3E%3C/svg%3E");
-    --ghost-o:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='27' fill='none' stroke='%2354b6c6' stroke-opacity='0.3' stroke-width='11'/%3E%3C/svg%3E");
+    /* faint hover hint of each glass piece */
+    --ghost-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%236f938a' stroke-opacity='0.3' stroke-width='18' stroke-linecap='round'%3E%3Cline x1='29' y1='29' x2='71' y2='71'/%3E%3Cline x1='71' y1='29' x2='29' y2='71'/%3E%3C/g%3E%3C/svg%3E");
+    --ghost-o:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='27' fill='none' stroke='%23c69a63' stroke-opacity='0.3' stroke-width='18'/%3E%3C/svg%3E");
   }
 
   *{box-sizing:border-box}
 
+  html,body{margin:0}
+
   body{
-    margin:0;
     min-height:100dvh;
     display:flex;
     align-items:center;
     justify-content:center;
-    padding:28px 16px;
-    background:var(--bg);
+    padding:clamp(1.5rem,5vw,4.5rem);
+    background:
+      radial-gradient(125% 90% at 50% 12%, var(--bg-hi), var(--bg) 55%, var(--bg-lo));
+    background-attachment:fixed;
     color:var(--ink);
-    font-family:"Instrument Sans",system-ui,-apple-system,sans-serif;
+    font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
     -webkit-font-smoothing:antialiased;
   }
 
+  /* premium print grain */
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:60;
+    opacity:.04;
+    mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .defs{position:absolute;width:0;height:0;overflow:hidden}
+
   .card{
-    display:flex;
-    flex-direction:column;
-    gap:18px;
-    width:min(92vw,430px);
-    background:var(--surface);
-    border:1px solid var(--line);
-    border-radius:22px;
-    padding:clamp(20px,5vw,32px);
-    box-shadow:var(--shadow);
+    position:relative;
+    width:min(100%,600px);
   }
 
-  .head{
+  .stack{
     display:flex;
     flex-direction:column;
-    align-items:center;
-    gap:6px;
-    text-align:center;
+    gap:clamp(1.75rem,4.5vw,3rem);
   }
 
-  h1{
+  /* ---- masthead ---- */
+
+  .eyebrow{
+    margin:0 0 1.1rem;
+    font-size:.66rem;
+    font-weight:600;
+    letter-spacing:.3em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  .wordmark{
     margin:0;
-    font-family:"Fraunces",Georgia,"Times New Roman",serif;
-    font-optical-sizing:auto;
-    font-weight:500;
-    font-size:clamp(2rem,7vw,2.7rem);
-    line-height:1;
-    letter-spacing:-.015em;
+    font-family:"Instrument Serif",Georgia,"Times New Roman",serif;
+    font-weight:400;
+    font-size:clamp(3.4rem,14vw,6.75rem);
+    line-height:.88;
+    letter-spacing:-.022em;
     text-wrap:balance;
   }
-  h1 em{
+  .wordmark__alt{
     font-style:italic;
-    font-weight:400;
-    color:var(--accent);
+    margin-left:.08em;
   }
 
-  .tagline{
+  .rule{
+    border:0;
+    border-top:1px solid var(--hair);
     margin:0;
-    font-size:.9rem;
-    color:var(--muted);
-    letter-spacing:.02em;
   }
+
+  /* ---- controls ---- */
 
   .controls{
     display:flex;
     flex-wrap:wrap;
-    gap:10px;
-    justify-content:center;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:1rem 2.5rem;
   }
 
   .seg{
-    display:inline-flex;
-    gap:2px;
-    background:var(--bg);
-    border:1px solid var(--line);
-    border-radius:999px;
-    padding:3px;
+    display:flex;
+    align-items:baseline;
+    gap:1.4rem;
   }
 
   .seg__btn{
+    appearance:none;
     border:0;
-    background:transparent;
+    background:none;
+    padding:.2rem 0 .45rem;
     font-family:inherit;
-    font-size:.78rem;
+    font-size:.68rem;
     font-weight:600;
-    letter-spacing:.01em;
+    letter-spacing:.17em;
+    text-transform:uppercase;
     color:var(--muted);
-    padding:.5rem .85rem;
-    border-radius:999px;
     cursor:pointer;
-    transition:background .15s,color .15s;
+    border-bottom:1px solid transparent;
+    transition:color .2s ease, border-color .2s ease;
   }
+  .seg__btn:hover{color:var(--ink)}
   .seg__btn.is-active{
-    background:var(--surface);
     color:var(--ink);
-    box-shadow:0 1px 2px rgba(0,0,0,.14);
+    border-bottom-color:var(--ink);
   }
   .seg__btn:focus-visible{
     outline:2px solid var(--focus);
-    outline-offset:2px;
+    outline-offset:3px;
   }
 
   .cpu-only{display:none}
-  .card[data-mode="cpu"] .cpu-only{display:inline-flex}
+  .card[data-mode="cpu"] .cpu-only{display:flex}
+
+  /* ---- status ---- */
 
   .status{
     margin:0;
     text-align:center;
-    font-size:1rem;
-    font-weight:600;
+    font-family:"Instrument Serif",Georgia,serif;
+    font-style:italic;
+    font-size:1.12rem;
+    line-height:1.4;
+    color:var(--muted);
     min-height:1.5em;
     letter-spacing:.01em;
   }
   .tok{
-    font-family:"Space Mono",ui-monospace,monospace;
-    font-weight:700;
+    font-style:normal;
+    font-family:"Instrument Sans",sans-serif;
+    font-weight:600;
+    letter-spacing:.04em;
   }
-  .tok--x{color:var(--x-mark)}
-  .tok--o{color:var(--o-mark)}
-  .thinking{color:var(--muted);font-weight:500}
+  .tok--x{color:var(--x-ink)}
+  .tok--o{color:var(--o-ink)}
+  .thinking{font-style:italic}
+
+  /* ---- board ---- */
 
   .board-wrap{
     position:relative;
-    width:min(84vw,384px);
-    margin:0 auto;
-    touch-action:manipulation;
+    width:min(82vw,384px);
+    aspect-ratio:1;
+    margin:clamp(.5rem,3vw,1.5rem) auto;
+  }
+
+  /* hash grid: four hairlines that overshoot the board like a drawn mark */
+  .grid{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    --ov:18px;
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-repeat:no-repeat;
+    background-size:
+      1px calc(100% + var(--ov) * 2),
+      1px calc(100% + var(--ov) * 2),
+      calc(100% + var(--ov) * 2) 1px,
+      calc(100% + var(--ov) * 2) 1px;
+    background-position:
+      calc(33.333% - .5px) calc(-1 * var(--ov)),
+      calc(66.666% - .5px) calc(-1 * var(--ov)),
+      calc(-1 * var(--ov)) calc(33.333% - .5px),
+      calc(-1 * var(--ov)) calc(66.666% - .5px);
   }
 
   .board{
+    position:relative;
+    z-index:1;
     display:grid;
     grid-template-columns:repeat(3,1fr);
-    aspect-ratio:1;
+    grid-template-rows:repeat(3,1fr);
     width:100%;
-    border:2px solid var(--line);
-    border-radius:14px;
-    background:var(--surface);
-    overflow:hidden;
+    height:100%;
   }
 
   .cell{
     appearance:none;
+    -webkit-appearance:none;
+    border:0;
     margin:0;
     padding:0;
-    border:0;
-    border-right:2px solid var(--line);
-    border-bottom:2px solid var(--line);
-    background:var(--surface);
+    background:transparent;
+    font:inherit;
+    color:inherit;
     position:relative;
     cursor:pointer;
     background-repeat:no-repeat;
     background-position:center;
-    background-size:58%;
-    transition:background-color .12s;
+    background-size:52%;
+    transition:background-color .25s ease;
   }
-  .cell:nth-child(3n){border-right:0}
-  .cell:nth-child(n+7){border-bottom:0}
-  .cell:not(:disabled):hover{background-color:var(--bg)}
+  .cell:not(:disabled):hover{background-color:rgba(25,23,18,.028)}
   .board[data-turn="X"] .cell:not(:disabled):hover{background-image:var(--ghost-x)}
   .board[data-turn="O"] .cell:not(:disabled):hover{background-image:var(--ghost-o)}
+  .board.is-locked .cell{cursor:default}
   .cell:disabled{cursor:default}
   .cell:focus-visible{
-    outline:3px solid var(--focus);
-    outline-offset:-4px;
-    z-index:2;
+    outline:2px solid var(--focus);
+    outline-offset:-6px;
   }
+  .cell--win{background-color:rgba(25,23,18,.045)}
+
+  /* ---- glass pieces ---- */
 
   .mark{
     position:absolute;
@@ -218,107 +242,160 @@
     display:flex;
     align-items:center;
     justify-content:center;
+    animation:settle .42s cubic-bezier(.2,.75,.3,1) both;
   }
-  .mark svg{width:60%;height:60%;overflow:visible}
-  .mark line,.mark circle{fill:none;stroke-width:11;stroke-linecap:round}
-  .mark--x svg{transform:rotate(-3deg)}
-  .mark--o svg{transform:rotate(1.5deg)}
-  .mark--x line{stroke:var(--x-mark)}
-  .mark--o circle{stroke:var(--o-mark)}
+  @keyframes settle{
+    from{opacity:0;transform:translateY(-7px) scale(.9)}
+    to{opacity:1;transform:none}
+  }
 
-  .cell--win{background-color:color-mix(in srgb,var(--accent) 16%,var(--surface))}
-  .cell--win .mark{animation:pop .45s ease}
-  @keyframes pop{
-    0%{transform:scale(1)}
-    45%{transform:scale(1.13)}
-    100%{transform:scale(1)}
+  /* soft contact shadow cast onto the ivory */
+  .mark::after{
+    content:"";
+    position:absolute;
+    left:16%;
+    right:16%;
+    bottom:15%;
+    height:24%;
+    border-radius:50%;
+    background:radial-gradient(ellipse at 50% 45%, rgba(46,40,30,.32), rgba(46,40,30,0) 72%);
+    filter:blur(7px);
+    z-index:0;
   }
+
+  .mark svg{
+    position:relative;
+    z-index:1;
+    width:68%;
+    height:68%;
+    overflow:visible;
+    filter:
+      url(#glass-3d)
+      drop-shadow(0 16px 18px rgba(38,32,22,.20))
+      drop-shadow(0 5px 7px rgba(38,32,22,.14));
+  }
+  .mark--x svg{transform:rotate(-4deg)}
+  .mark--o svg{transform:rotate(2.5deg)}
+
+  .mark line,
+  .mark circle{
+    fill:none;
+    stroke-width:19;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+  .mark--x line{stroke:url(#glass-x)}
+  .mark--o circle{stroke:url(#glass-o)}
+
+  /* ---- winning line ---- */
 
   .winline{
     position:absolute;
     inset:0;
+    z-index:3;
     width:100%;
     height:100%;
     overflow:visible;
     pointer-events:none;
   }
   .winline line{
-    stroke:var(--accent);
-    stroke-width:9;
+    stroke:var(--ink);
+    stroke-width:2.4;
     stroke-linecap:round;
     opacity:0;
-    transition:opacity .2s ease .04s;
+    transition:opacity .35s ease .05s;
   }
-  .winline.show line{opacity:1}
+  .winline.show line{opacity:.9}
+
+  /* ---- score ---- */
 
   .scores{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:8px;
+    display:flex;
+    justify-content:center;
   }
   .score{
+    flex:1 1 0;
+    max-width:130px;
     display:flex;
     flex-direction:column;
-    gap:2px;
-    text-align:center;
-    background:var(--bg);
-    border:1px solid var(--line);
-    border-radius:12px;
-    padding:.6rem .4rem;
+    align-items:center;
+    gap:.35rem;
+    padding:.1rem 1rem;
+  }
+  .score + .score{border-left:1px solid var(--hair)}
+  .score__num{
+    font-family:"Instrument Serif",Georgia,serif;
+    font-weight:400;
+    font-size:clamp(2rem,7vw,2.9rem);
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+    color:var(--ink);
   }
   .score__label{
-    font-size:.62rem;
-    text-transform:uppercase;
-    letter-spacing:.16em;
+    font-size:.6rem;
     font-weight:600;
+    letter-spacing:.24em;
+    text-transform:uppercase;
     color:var(--muted);
   }
-  .score__num{
-    font-family:"Space Mono",ui-monospace,monospace;
-    font-size:1.35rem;
-    font-weight:700;
-    color:var(--ink);
-    font-variant-numeric:tabular-nums;
-  }
+
+  /* ---- actions ---- */
 
   .actions{
     display:flex;
-    gap:10px;
-    justify-content:center;
     flex-wrap:wrap;
+    justify-content:center;
+    gap:.9rem;
   }
   .btn{
-    font-family:inherit;
-    font-size:.82rem;
-    font-weight:600;
-    letter-spacing:.01em;
-    padding:.62rem 1.1rem;
-    border-radius:10px;
-    border:1px solid var(--line);
+    appearance:none;
+    border:1px solid var(--ink);
     background:transparent;
     color:var(--ink);
+    padding:.8rem 1.6rem;
+    font-family:inherit;
+    font-size:.65rem;
+    font-weight:600;
+    letter-spacing:.22em;
+    text-transform:uppercase;
     cursor:pointer;
-    transition:transform .12s,background-color .12s,border-color .12s;
+    transition:background-color .22s ease, color .22s ease;
   }
-  .btn:hover{transform:translateY(-1px);border-color:var(--muted)}
-  .btn:active{transform:translateY(0)}
-  .btn--primary{
-    background:var(--accent);
-    border-color:var(--accent);
-    color:#1c1205;
-  }
-  .btn--primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+  .btn:hover{background:var(--ink);color:var(--bg-hi)}
+  .btn--primary{background:var(--ink);color:var(--bg-hi)}
+  .btn--primary:hover{background:transparent;color:var(--ink)}
   .btn:focus-visible{
-    outline:3px solid var(--focus);
-    outline-offset:2px;
+    outline:2px solid var(--focus);
+    outline-offset:3px;
   }
 
-  .footnote{
-    margin:0;
+  .footer-credit{
+    margin:clamp(1.75rem,4vw,2.75rem) 0 0;
     text-align:center;
-    font-size:.7rem;
+    font-family:"Instrument Serif",Georgia,serif;
+    font-style:italic;
+    font-size:.82rem;
     color:var(--muted);
-    letter-spacing:.02em;
+  }
+
+  /* poster margin mark */
+  .sidenote{
+    position:fixed;
+    left:1.6rem;
+    top:50%;
+    margin:0;
+    writing-mode:vertical-rl;
+    transform:translateY(-50%) rotate(180deg);
+    font-size:.6rem;
+    font-weight:600;
+    letter-spacing:.34em;
+    text-transform:uppercase;
+    color:var(--muted);
+    pointer-events:none;
+  }
+
+  @media (max-width:860px){
+    .sidenote{display:none}
   }
 
   @media (prefers-reduced-motion:reduce){
@@ -330,45 +407,83 @@
   }
 </style>
 
+<p class="sidenote">Place &nbsp;·&nbsp; Breathe &nbsp;·&nbsp; Repeat</p>
+
 <main class="card" id="game" data-mode="human">
-  <header class="head">
-    <h1>Noughts <em>&amp;</em> Crosses</h1>
-    <p class="tagline">Line up three. Corner to corner counts.</p>
-  </header>
+  <div class="stack">
 
-  <div class="controls">
-    <div class="seg" role="group" aria-label="Opponent">
-      <button type="button" class="seg__btn is-active" data-mode="human" aria-pressed="true">Two players</button>
-      <button type="button" class="seg__btn" data-mode="cpu" aria-pressed="false">Vs. computer</button>
+    <header class="masthead">
+      <p class="eyebrow">Noughts &amp; Crosses — Edition III</p>
+      <h1 class="wordmark">Calm <span class="wordmark__alt">Down</span></h1>
+    </header>
+
+    <hr class="rule">
+
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Opponent">
+        <button type="button" class="seg__btn is-active" data-mode="human" aria-pressed="true">Two players</button>
+        <button type="button" class="seg__btn" data-mode="cpu" aria-pressed="false">Vs. computer</button>
+      </div>
+      <div class="seg cpu-only" role="group" aria-label="Computer difficulty">
+        <button type="button" class="seg__btn is-active" data-diff="friendly" aria-pressed="true">Friendly</button>
+        <button type="button" class="seg__btn" data-diff="ruthless" aria-pressed="false">Ruthless</button>
+      </div>
     </div>
-    <div class="seg cpu-only" role="group" aria-label="Computer difficulty">
-      <button type="button" class="seg__btn is-active" data-diff="friendly" aria-pressed="true">Friendly</button>
-      <button type="button" class="seg__btn" data-diff="ruthless" aria-pressed="false">Ruthless</button>
+
+    <p class="status" id="status" role="status" aria-live="polite">X to play</p>
+
+    <div class="board-wrap">
+      <div class="grid" aria-hidden="true"></div>
+      <div class="board" id="board" role="grid" aria-label="Calm Down board"></div>
+      <svg class="winline" id="winline" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" y1="0" x2="0" y2="0"></line>
+      </svg>
     </div>
+
+    <div class="scores" aria-label="Running score">
+      <div class="score"><span class="score__num" id="sx">0</span><span class="score__label">X</span></div>
+      <div class="score"><span class="score__num" id="sd">0</span><span class="score__label">Draw</span></div>
+      <div class="score"><span class="score__num" id="so">0</span><span class="score__label">O</span></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn--primary" id="next">New round</button>
+      <button type="button" class="btn" id="reset">Reset scores</button>
+    </div>
+
   </div>
 
-  <p class="status" id="status" role="status" aria-live="polite">X to play</p>
-
-  <div class="board-wrap">
-    <div class="board" id="board" role="grid" aria-label="Tic-tac-toe board"></div>
-    <svg class="winline" id="winline" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
-      <line x1="0" y1="0" x2="0" y2="0"></line>
-    </svg>
-  </div>
-
-  <div class="scores" aria-label="Running score">
-    <div class="score"><span class="score__label">X</span><span class="score__num" id="sx">0</span></div>
-    <div class="score"><span class="score__label">Draws</span><span class="score__num" id="sd">0</span></div>
-    <div class="score"><span class="score__label">O</span><span class="score__num" id="so">0</span></div>
-  </div>
-
-  <div class="actions">
-    <button type="button" class="btn btn--primary" id="next">New round</button>
-    <button type="button" class="btn" id="reset">Reset scores</button>
-  </div>
-
-  <p class="footnote">Scores are kept on this device.</p>
+  <p class="footer-credit">A quiet game of three-in-a-row. Take your time.</p>
 </main>
+
+<svg class="defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="glass-x" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f8f5" stop-opacity="0.9"></stop>
+      <stop offset="0.32" stop-color="#c2d7ce" stop-opacity="0.6"></stop>
+      <stop offset="0.66" stop-color="#8faea4" stop-opacity="0.52"></stop>
+      <stop offset="1" stop-color="#557a71" stop-opacity="0.76"></stop>
+    </linearGradient>
+    <linearGradient id="glass-o" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf3e6" stop-opacity="0.9"></stop>
+      <stop offset="0.32" stop-color="#e7cba2" stop-opacity="0.58"></stop>
+      <stop offset="0.66" stop-color="#d2a973" stop-opacity="0.52"></stop>
+      <stop offset="1" stop-color="#a17a47" stop-opacity="0.76"></stop>
+    </linearGradient>
+    <filter id="glass-3d" x="-35%" y="-35%" width="170%" height="170%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"></feGaussianBlur>
+      <feSpecularLighting in="blur" surfaceScale="3" specularConstant="0.8" specularExponent="14" lighting-color="#fff8ec" result="spec">
+        <feDistantLight azimuth="230" elevation="52"></feDistantLight>
+      </feSpecularLighting>
+      <feComposite in="spec" in2="SourceAlpha" operator="in" result="specClip"></feComposite>
+      <feMerge result="lit">
+        <feMergeNode in="SourceGraphic"></feMergeNode>
+        <feMergeNode in="specClip"></feMergeNode>
+      </feMerge>
+      <feGaussianBlur in="lit" stdDeviation="0.35"></feGaussianBlur>
+    </filter>
+  </defs>
+</svg>
 
 <script>
 (function(){
