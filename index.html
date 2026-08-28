@@ -653,24 +653,30 @@
   }
 
   function bindControls(){
-    var modeBtns=document.querySelectorAll("[data-mode]");
+    // Scope to <button> only: the "[data-mode]" attribute is also on the
+    // <main id="game"> container, and wiring a reset handler onto it made
+    // every click that bubbled up to the card reset the board.
+    var modeBtns=document.querySelectorAll("button[data-mode]");
     for(var i=0;i<modeBtns.length;i++){
       modeBtns[i].addEventListener("click",function(){
         mode=this.dataset.mode;
         gameEl.dataset.mode=mode;
-        setActive("[data-mode]",this);
+        setActive("button[data-mode]",this);
         startingPlayer="X";
         newRound(true);
       });
     }
-    var diffBtns=document.querySelectorAll("[data-diff]");
+    var diffBtns=document.querySelectorAll("button[data-diff]");
     for(var j=0;j<diffBtns.length;j++){
       diffBtns[j].addEventListener("click",function(){
         difficulty=this.dataset.diff;
-        setActive("[data-diff]",this);
+        setActive("button[data-diff]",this);
       });
     }
-    document.getElementById("next").addEventListener("click",function(){ newRound(false); });
+    document.getElementById("next").addEventListener("click",function(){
+      startingPlayer="X";   // New round always starts with the player (X)
+      newRound(true);
+    });
     document.getElementById("reset").addEventListener("click",function(){
       scores={x:0,o:0,draw:0};
       saveScores();
